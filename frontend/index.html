@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Iron Shadow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="hud">
+    <div id="prog"><i></i></div>
+    <div class="row">
+      <div id="hp"><i></i></div>
+      <div id="sc">0</div>
+    </div>
+  </div>
+  <div id="msg"></div>
+
+  <div id="ov">
+    <h1>Iron Shadow</h1>
+    <p id="ov-desc"></p>
+    <button id="go">Start run</button>
+    <input id="nm" type="text" maxlength="20" placeholder="Your name" hidden>
+    <small>Arrow keys or swipe to move and jump. F or tap to blast.</small>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

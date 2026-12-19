@@ -1,0 +1,9 @@
+# Per-user Claude Code settings — never commit
+.claude/settings.local.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+
+# Reference screenshots — kept on disk, not version-controlled
+refrence/*.jpeg
