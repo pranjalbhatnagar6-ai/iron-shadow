@@ -1,20 +1,50 @@
 // src/entities/enemy.ts
 import * as THREE from 'three';
-import { mat, bx } from '../core/world';
+import { SHAMAN_POS, SHAMAN_COL, SHAMAN_IDX } from './shamanMesh';
 
-/** Small superhero enemy — 1 or 2 hp. Returns a group to add to scene. */
+// The shaman is one static, non-indexed mesh: positions are shared (indexed) in
+// shamanMesh.ts, so we expand them per-face-vertex here ONCE, with baked per-face
+// vertex colors. The resulting geometry + materials are cached and shared across
+// every pooled enemy instance — no per-frame allocation.
+let shamanGeo: THREE.BufferGeometry | null = null;
+function shamanGeometry(): THREE.BufferGeometry {
+  if (shamanGeo) return shamanGeo;
+  const vc = SHAMAN_IDX.length; // face-vertex count
+  const pos = new Float32Array(vc * 3);
+  for (let i = 0; i < vc; i++) {
+    const vi = SHAMAN_IDX[i] * 3;
+    pos[i * 3] = SHAMAN_POS[vi];
+    pos[i * 3 + 1] = SHAMAN_POS[vi + 1];
+    pos[i * 3 + 2] = SHAMAN_POS[vi + 2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(SHAMAN_COL, 3));
+  // Per-face vertices (no sharing) → flat normals, matching the original soft-poly look.
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  shamanGeo = geo;
+  return geo;
+}
+
+const matByColor = new Map<number, THREE.MeshLambertMaterial>();
+function enemyMaterial(color: number): THREE.MeshLambertMaterial {
+  let m = matByColor.get(color);
+  if (!m) {
+    // Lambert multiplies material.color by the baked vertex color, so this tints
+    // the whole shaman toward the enemy color while keeping its facet detail.
+    m = new THREE.MeshLambertMaterial({ vertexColors: true, color });
+    matByColor.set(color, m);
+  }
+  return m;
+}
+
+/** Forest shaman enemy — 1 or 2 hp. Returns a group to add to scene. */
 export function makeEnemy(color: number, scale = 1): THREE.Group {
   const g = new THREE.Group();
-  const m = mat(color);
-  bx(g, 0.4, 0.8, 0.4, -0.25, 0.4, 0, m);
-  bx(g, 0.4, 0.8, 0.4, 0.25, 0.4, 0, m);
-  bx(g, 1, 1, 0.5, 0, 1.3, 0, m);
-  bx(g, 0.3, 0.3, 0.1, 0, 1.35, 0.28, mat(0xffffff, 0x555555));
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), mat(0xf0c8a0));
-  head.position.y = 2.3;
-  g.add(head);
-  bx(g, 0.9, 1.2, 0.08, 0, 1.3, -0.35, mat(0xffffff));
-  bx(g, 0.8, 0.9, 0.12, -0.75, 1.3, 0.3, m);
+  const mesh = new THREE.Mesh(shamanGeometry(), enemyMaterial(color));
+  mesh.rotation.y = Math.PI; // shaman's front (+z) faces the player
+  g.add(mesh);
   g.scale.setScalar(scale);
   return g;
 }
