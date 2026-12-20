@@ -8,7 +8,7 @@ and Express + SQLite backend. See `Little Doom - PRD.md` for the spec.
   Hero, enemies, and boss are all original blocky/low-poly rigs.
 - **Frame targets:** 60 FPS on desktop, 30 FPS on mobile. Never add per-frame
   `scene.add`/`scene.remove` in the hot path — use object pools.
--  (three.js from npm keeps this tiny; no audio samples).
+- **No audio samples** — the game ships without bundled audio assets.
 - **Object pooling** for enemies, obstacles, and shots (see `systems/pool.ts`).
 - **Ask before big decisions.** Architecture, new deps, or gameplay changes need
   explicit approval.

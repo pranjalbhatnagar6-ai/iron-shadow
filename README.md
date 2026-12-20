@@ -96,5 +96,4 @@ These come from `CLAUDE.md` and are non-negotiable for new work:
 - Original characters only — no copyrighted designs, names, or likenesses.
 - 60 FPS on desktop, 30 FPS on mobile; no per-frame `scene.add`/`remove` in the hot
   path (use the object pools in `systems/pool.ts`).
-- Static build under 15 MB.
 - Object pooling for enemies, obstacles, shots, and orbs.

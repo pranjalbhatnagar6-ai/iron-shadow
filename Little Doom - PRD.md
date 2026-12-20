@@ -9,7 +9,6 @@ Little Doom is a lightweight 3D endless-runner browser game. The player controls
 ## 2. Goals
 
 - Runs smoothly in a browser on mid-range laptops and phones.
-- Total download size under 15 MB, initial load under 5 seconds.
 - Shipped as a static build to upload on my gaming website.
 - Playable on desktop (keyboard) and mobile (touch).
 
