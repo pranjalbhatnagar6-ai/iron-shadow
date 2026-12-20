@@ -33,7 +33,10 @@ function enemyMaterial(color: number): THREE.MeshLambertMaterial {
   if (!m) {
     // Lambert multiplies material.color by the baked vertex color, so this tints
     // the whole shaman toward the enemy color while keeping its facet detail.
-    m = new THREE.MeshLambertMaterial({ vertexColors: true, color });
+    // DoubleSide: the source shaman data has ~half its faces wound "inward".
+    // With the default FrontSide those faces get culled and the model shows
+    // holes/reversed lighting. (Proper fix is to normalize winding in the data.)
+    m = new THREE.MeshLambertMaterial({ vertexColors: true, color, side: THREE.DoubleSide });
     matByColor.set(color, m);
   }
   return m;

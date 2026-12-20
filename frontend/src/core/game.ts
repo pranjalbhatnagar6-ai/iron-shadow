@@ -60,6 +60,7 @@ export class Game {
   private speed = 0;
   private cd = 0;
   private shake = 0;
+  private camY = 5.5;
   private zone = -1;
   private endT = 0;
   private msgTimer: ReturnType<typeof setTimeout> | undefined;
@@ -113,6 +114,7 @@ export class Game {
     this.speed = 0;
     this.cd = 0;
     this.shake = 0;
+    this.camY = 5.5;
     this.zone = -1;
     this.endT = 0;
     this.spawnZ = -40;
@@ -174,9 +176,12 @@ export class Game {
     } else if (this.st !== 'end') {
       const k = this.shake;
       this.shake *= 0.9;
+      // Follow the player vertically, but clamped + eased: a mid-air jump
+      // (or a hurt right after one) can no longer fling the view into the sky.
+      this.camY += (Math.min(5.5 + this.ps.py * 0.3, 7.4) - this.camY) * Math.min(1, dt * 8);
       r.camera.position.set(
         this.ps.px * 0.6 + (Math.random() - 0.5) * k,
-        5.5 + this.ps.py * 0.3,
+        this.camY,
         this.ps.pz + 9.5,
       );
       r.camera.lookAt(this.ps.px * 0.5, 1.8, this.ps.pz - 14);
