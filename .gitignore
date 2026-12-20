@@ -5,5 +5,3 @@
 .DS_Store
 Thumbs.db
 
-# Reference screenshots — kept on disk, not version-controlled
-refrence/*.jpeg
