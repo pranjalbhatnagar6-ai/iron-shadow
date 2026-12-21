@@ -32,6 +32,10 @@ const cb: GameCallbacks = {
 
 const game = new Game(canvas, (score, best, won) => cb.onGameEnd?.(score, best, won));
 
+// Debug/test hook: lets a headless smoke test (tools/smoke.mjs) drive the
+// real Game instance — state transitions, boss fight, finale.
+;(window as any).__game = game;
+
 onOverlayClick(() => game.start());
 bindNameInput(submitScore);
 

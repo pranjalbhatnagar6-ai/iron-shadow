@@ -4,7 +4,7 @@ import { Renderer } from './renderer';
 import { buildWorld, GOAL, mat } from './world';
 import { createPlayer, type PlayerModel } from '../entities/player';
 import { makeObstacle } from '../entities/obstacle';
-import { makeEnemy, ENEMY_COLORS } from '../entities/enemy';
+import { makeEnemy, makeBoss, ENEMY_COLORS } from '../entities/enemy';
 import { Pool } from '../systems/pool';
 import { LANE_X, moveLane, jump, integratePlayer, type PlayerState } from '../systems/movement';
 import { animatePlayer } from '../systems/animation';
@@ -124,7 +124,7 @@ export class Game {
     w.earth.visible = false;
     w.earth.scale.setScalar(1);
     w.heart.scale.setScalar(1);
-    (w.heartLight as THREE.PointLight).intensity = 2;
+    w.heartLight.intensity = 5;
     this.player.root.visible = true;
   }
 
@@ -259,11 +259,11 @@ export class Game {
     }
 
     if (!this.boss && !this.bossDead && dist > GOAL - 150) {
-      const g = makeEnemy(0xf2b21a, 2.4);
+      const g = makeBoss(1.25);
       g.position.set(0, 0, -(GOAL + 10));
       this.r.scene.add(g);
       this.boss = { mesh: g, hp: 10 };
-      this.say('Commander Dawn guards the gate');
+      this.say('The Moon Beast guards the gate');
     }
 
     for (let i = this.activeEnemies.length - 1; i >= 0; i--) {
@@ -344,7 +344,7 @@ export class Game {
           this.score += 1000;
           this.say('The gate is open. Take the Heart.');
         } else {
-          this.say(`Commander Dawn ${this.boss.hp}/10`);
+          this.say(`The Moon Beast ${this.boss.hp}/10`);
         }
       }
 
@@ -415,7 +415,9 @@ export class Game {
     w.heart.rotation.y += dt * 2;
     w.heart.rotation.x += dt;
     w.heart.scale.setScalar(1 + Math.min(this.endT, 3) * 0.6);
-    (w.heartLight as THREE.PointLight).intensity = 2 + this.endT * 3;
+    // heartTick owns w.heartLight.intensity (the fire's lub-dub pulse); don't
+    // write it here or the next tick overwrites the ramp anyway.
+    this.world.heartTick(dt, this.t);
 
     this.r.camera.position.set(0, 2 + k * 12, this.ps.pz + 10 + k * 10);
     this.r.camera.lookAt(0, 4 + k * 44, this.ps.pz - 30 - k * 210);

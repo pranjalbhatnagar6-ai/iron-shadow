@@ -21,7 +21,8 @@ frontend/
   src/main.ts       bootstrap: Game + rAF loop + keyboard/touch/mouse input
   src/styles.css    HUD, overlay, vignette, safe-area insets
   src/core/         game.ts (state machine + loop), renderer.ts, world.ts, types.ts
-  src/entities/     player.ts, enemy.ts, obstacle.ts
+  src/entities/     player.ts, enemy.ts, obstacle.ts (+ shamanMesh.ts,
+                    werewolfMesh.ts — baked mesh data, one cached geometry each)
   src/systems/      pool.ts, movement.ts, animation.ts, audio.ts
   src/ui/           hud.ts (DOM HUD control)
 backend/            Express + node:sqlite leaderboard (M7)
@@ -32,7 +33,7 @@ backend/            Express + node:sqlite leaderboard (M7)
 - `RL = GOAL + 160` — total scrollable track length.
 - `LANE_X = [-3, 0, 3]` — three lanes (in `systems/movement.ts`).
 - Zone fog lerp: `0x0d2a22` (ruined city) → `0x0f2a36` (bridge) → `0x14301c` (castle).
-- Boss "Commander Dawn" guards the gate at `-(GOAL + 10)`, 10 hp.
+- Boss "The Moon Beast" (werewolf, `werewolfMesh.ts`) guards the gate at `-(GOAL + 10)`, 10 hp.
 
 ## Dev commands (frontend/)
 - `npm install`

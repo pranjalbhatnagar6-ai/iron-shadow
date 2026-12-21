@@ -1,6 +1,7 @@
 // src/entities/enemy.ts
 import * as THREE from 'three';
 import { SHAMAN_POS, SHAMAN_COL, SHAMAN_IDX } from './shamanMesh';
+import { WOLF_POS, WOLF_COL, WOLF_IDX } from './werewolfMesh';
 
 // The shaman is one static, non-indexed mesh: positions are shared (indexed) in
 // shamanMesh.ts, so we expand them per-face-vertex here ONCE, with baked per-face
@@ -48,6 +49,45 @@ export function makeEnemy(color: number, scale = 1): THREE.Group {
   const mesh = new THREE.Mesh(shamanGeometry(), enemyMaterial(color));
   mesh.rotation.y = Math.PI; // shaman's front (+z) faces the player
   g.add(mesh);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// ---- Werewolf final boss (one-off, not pooled) --------------------------------
+// Same static-mesh pattern as the shaman: expand the per-face-vertex data once,
+// cache geometry + material. Baked werewolf colors (brown fur, silver mane,
+// yellow eyes) are read through a neutral white tint so they stay natural.
+let wolfGeo: THREE.BufferGeometry | null = null;
+function wolfGeometry(): THREE.BufferGeometry {
+  if (wolfGeo) return wolfGeo;
+  const vc = WOLF_IDX.length;
+  const pos = new Float32Array(vc * 3);
+  for (let i = 0; i < vc; i++) {
+    const vi = WOLF_IDX[i] * 3;
+    pos[i * 3] = WOLF_POS[vi];
+    pos[i * 3 + 1] = WOLF_POS[vi + 1];
+    pos[i * 3 + 2] = WOLF_POS[vi + 2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(WOLF_COL, 3));
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  wolfGeo = geo;
+  return geo;
+}
+
+const bossMat = new THREE.MeshLambertMaterial({
+  vertexColors: true,
+  color: 0xffffff,
+  side: THREE.DoubleSide,
+});
+
+/** Werewolf boss — the final foe guarding the gate. Front (+z local) faces
+ *  the player, so no rotation flip (unlike the shaman). */
+export function makeBoss(scale = 1): THREE.Group {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(wolfGeometry(), bossMat));
   g.scale.setScalar(scale);
   return g;
 }

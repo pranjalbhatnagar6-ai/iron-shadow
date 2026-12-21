@@ -5,3 +5,9 @@
 .DS_Store
 Thumbs.db
 
+# Dev-server log (regenerated)
+frontend/vite.log
+
+# Headless-browser profile used by tools/smoke.mjs (regenerated)
+tools/smoke-profile/
+

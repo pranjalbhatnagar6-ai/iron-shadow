@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { buildDarkTower } from './darkTower';
+import { makeBurningHeart } from '../entities/burningHeart';
 
 const matCache: Record<string, THREE.MeshLambertMaterial> = {};
 export const GOAL = 3600;
@@ -19,8 +21,9 @@ function bx(parent: THREE.Object3D, w: number, h: number, d: number, x: number, 
 
 export interface World {
   castle: THREE.Group;
-  heart: THREE.Mesh;
+  heart: THREE.Group;
   heartLight: THREE.PointLight;
+  heartTick: (dt: number, time: number) => void;
   earth: THREE.Mesh;
   shards: THREE.Mesh[];
 }
@@ -68,50 +71,17 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   }
 
-  // castle
-  const castle = new THREE.Group();
-  const stoneMat = mat(0x232c30);
-  const coneMat = mat(0x1a1428);
-  const towerWin = mat(0x39ff7a, 0x20c050);
-
-  const tower = (x: number, z: number, w: number, h: number) => {
-    bx(castle, w, h, w, x, h / 2, z, stoneMat);
-    const c = new THREE.Mesh(new THREE.ConeGeometry(w * 0.8, h * 0.35, 4), coneMat);
-    c.position.set(x, h + h * 0.175, z);
-    c.rotation.y = Math.PI / 4;
-    castle.add(c);
-    for (let y = 3; y < h - 2; y += 4) bx(castle, 0.5, 1.2, 0.1, x, y, z + w / 2 + 0.05, towerWin);
-  };
-
-  tower(-9, 0, 5, 14);
-  tower(9, 0, 5, 14);
-  tower(0, -12, 9, 32);
-  bx(castle, 3, 7, 2.5, -5, 3.5, 0, stoneMat);
-  bx(castle, 3, 7, 2.5, 5, 3.5, 0, stoneMat);
-  bx(castle, 9, 2, 2.5, 0, 8, 0, stoneMat);
-  tower(-20, -6, 6, 20);
-  tower(20, -6, 6, 20);
-  tower(-8, -24, 5, 26);
-  tower(8, -24, 5, 26);
-  for (let x = -16; x <= 16; x += 4) bx(castle, 2, 1.6, 2.6, x, 8.8, 0, stoneMat);
-  // central spire light column
-  bx(castle, 0.8, 140, 0.8, 0, 100, -12, new THREE.MeshBasicMaterial({ color: 0x7dff9a, fog: false }));
-  const cl = new THREE.PointLight(0x39ff7a, 3, 120);
-  cl.position.set(0, 16, 14);
-  castle.add(cl);
-  castle.position.z = -(GOAL + 60);
+  // Dark Tower end structure (ported from refrence/dark-tower-3d.html)
+  const castle = buildDarkTower(-(GOAL + 60)).group;
   scene.add(castle);
 
-  // cosmic heart
-  const heart = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.1, 0),
-    mat(0xc84bff, 0xa030ff)
-  );
-  const heartLight = new THREE.PointLight(0xb040ff, 2, 40);
+  // burning anatomical heart (ported from the supplied reference)
+  const burningHeart = makeBurningHeart();
+  const heart = burningHeart.group;
+  const heartLight = burningHeart.light;
   heart.position.set(0, 2.8, -(GOAL + 25));
-  heart.add(heartLight);
   scene.add(heart);
-  bx(scene, 1.6, 1.6, 1.6, 0, 0.8, -(GOAL + 25), stoneMat);
+  bx(scene, 1.6, 1.6, 1.6, 0, 0.8, -(GOAL + 25), mat(0x232c30));
 
   // earth + explosion shards (hidden until finale)
   const earth = new THREE.Mesh(
@@ -136,7 +106,7 @@ export function buildWorld(scene: THREE.Scene): World {
     })
   );
 
-  return { castle, heart, heartLight, earth, shards };
+  return { castle, heart, heartLight, heartTick: burningHeart.tick, earth, shards };
 }
 
 export { mat, bx };
