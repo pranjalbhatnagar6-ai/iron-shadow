@@ -56,6 +56,11 @@ npx tsc --noEmit       # type check
 The dev server proxies `/api` to the backend on `:3001` (see
 `frontend/vite.config.ts`), so with both running the leaderboard works out of the box.
 
+**Analytics.** The frontend ships `@vercel/analytics` (`inject()` in `src/main.ts`)
+for page views + Web Vitals — it only works on Vercel deployments, not in local dev.
+Toggle it on under Vercel → project → **Analytics**. Custom game events can be added
+later with `track()` (same package) at state transitions, never in the rAF loop.
+
 ## Backend (leaderboard)
 
 ```bash
