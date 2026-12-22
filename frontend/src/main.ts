@@ -2,9 +2,14 @@
 // Bootstrap: renderer + game + rAF loop + input (keyboard / touch / mouse).
 
 import './styles.css';
+import { inject } from '@vercel/analytics';
 import { Game } from './core/game';
 import { initHUD, onOverlayClick, bindNameInput, playerName } from './ui/hud';
 import type { GameCallbacks } from './core/types';
+
+// Vercel Web Analytics: page views + Web Vitals. Fires once at boot — not in the
+// rAF loop, so the 60 FPS path is untouched. Custom game events would use track().
+inject();
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 
