@@ -10,16 +10,21 @@ const canvas = document.getElementById('c') as HTMLCanvasElement;
 
 initHUD();
 
-// Best-effort leaderboard submit (M7: Express + SQLite backend on :3001).
+// Best-effort leaderboard submit (M7: Express backend).
 // Buffered at run end; actually posted when the name field commits (blur/Enter)
 // so the first run includes the typed name instead of defaulting to "Player".
 let pendingScore: number | null = null;
+
+// API base. Dev: empty → relative /api → Vite proxy → :3001.
+// Production (Vercel static site + backend on a different origin): set VITE_API_BASE
+// at build time, e.g. https://iron-shadow-api.onrender.com (no trailing slash).
+const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
 
 function submitScore() {
   if (pendingScore === null) return;
   const score = pendingScore;
   pendingScore = null;
-  fetch('/api/scores', {
+  fetch(`${API_BASE}/api/scores`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: playerName(), score }),

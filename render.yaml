@@ -1,0 +1,30 @@
+# Render blueprint — Iron Shadow leaderboard API.
+#
+# The frontend is NOT here on purpose: it deploys to Vercel (see frontend/vercel.json).
+# This file describes only the Express service. Push the repo, then in Render choose
+# New → Blueprint and point it at this file; it creates the service automatically.
+#
+# Free instance type sleeps after 15 min idle, so the first request after a gap takes
+# a few seconds — acceptable for a leaderboard, which is best-effort by design.
+
+services:
+  - type: web
+    name: iron-shadow-api
+    runtime: node
+    plan: free
+    region: singapore # closest to the player base; change if needed
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Required: the Neon/Postgres connection string. Without it the server falls
+      # back to a local SQLite file, which Render wipes on every deploy.
+      # Set the real value in the Render dashboard → Environment (it's a secret,
+      # so don't commit it here). envVarRefs to a Render Key keep it out of git.
+      - key: DATABASE_URL
+        sync: false
+      # pg uses 5432; Neon's pooled URL works as-is. ssl is forced on in server.js.
+      - key: NODE_ENV
+        value: production

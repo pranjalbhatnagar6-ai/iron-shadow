@@ -25,7 +25,8 @@ frontend/
                     werewolfMesh.ts — baked mesh data, one cached geometry each)
   src/systems/      pool.ts, movement.ts, animation.ts, audio.ts
   src/ui/           hud.ts (DOM HUD control)
-backend/            Express + node:sqlite leaderboard (M7)
+backend/            Express leaderboard (M7) — node:sqlite locally, Postgres (Neon)
+                    when DATABASE_URL is set; deployed to Render
 ```
 
 ## Key constants (frontend/src/core/world.ts)
